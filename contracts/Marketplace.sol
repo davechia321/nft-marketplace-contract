@@ -153,7 +153,7 @@ contract Marketplace is Pausable, FeeManager, IMarketplace {
      * @param _assetId - ID of the published NFT
      * @param _priceInWei - Order price
      */
-    function ExecuteOrder(
+    function executeOrder(
         address _nftAddress,
         uint256 _assetId,
         uint256 _priceInWei
@@ -218,7 +218,7 @@ contract Marketplace is Pausable, FeeManager, IMarketplace {
      * @param _priceInWei - Bid price in weth currency
      * @param _expiresAt - Bid expiration time
      */
-    function PlaceBid(
+    function placeBid(
         address _nftAddress,
         uint256 _assetId,
         uint256 _priceInWei,
@@ -286,11 +286,7 @@ contract Marketplace is Pausable, FeeManager, IMarketplace {
             payable(owner()).transfer(saleShareAmount);
         } else {
             // Transfer share amount for marketplace Owner
-            IERC20(order.acceptedToken).transferFrom(
-                msg.sender, //buyer
-                owner(),
-                saleShareAmount
-            );
+            IERC20(order.acceptedToken).transfer(owner(), saleShareAmount);
         }
 
         // transfer escrowed bid amount minus market fee to seller
@@ -298,8 +294,7 @@ contract Marketplace is Pausable, FeeManager, IMarketplace {
             payable(order.seller).transfer(bid.price.sub(saleShareAmount));
         } else {
             // Transfer share amount for marketplace Owner
-            IERC20(order.acceptedToken).transferFrom(
-                msg.sender, //buyer
+            IERC20(order.acceptedToken).transfer(
                 order.seller, // seller
                 bid.price.sub(saleShareAmount)
             );
