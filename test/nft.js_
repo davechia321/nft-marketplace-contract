@@ -1,0 +1,13 @@
+const { ethers } = require("hardhat");
+
+describe("deploy contract", function () {
+    it("nft contracts", async function () {
+        const [owner] = await ethers.getSigners();
+        console.log(owner.address);
+        const Factory = await ethers.getContractFactory("NFT");
+        let NFT1 = await Factory.deploy("Picasso NFT", "pNFT");
+        await NFT1.deployed();
+
+        console.log(NFT1.address);
+    });
+})

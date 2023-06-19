@@ -1,0 +1,83 @@
+const { ethers } = require("hardhat");
+const { getValidHttpUrl, fromBigNum } = require("./utils");
+
+const baseUris = [
+    "https://cdn-api.niftykit.com/reveal/wVQvej4W690X76SXUfUv/",
+    "https://api.coolcatsnft.com/cat/",
+    "https://nervous.mypinata.cloud/ipfs/QmeRJzW1Dn8hSwx2SzfPwuq94sS9FQM39xm6rBU7XQN6Df/",
+    "https://pixelmon.club/api/",
+    "https://gardenlockdown.com/api/metadata/",
+    "https://api.otherside.xyz/lands/",
+    // "https://api-layc.lazyapeyachtclub.com/token/",
+    // "https://primeapeplanet.com/metadata"
+]
+const nfts = [
+    ["Kitaro World Official", "KITARO"],
+    ["Cool Cats", "COOL"],
+    ["Adam Bomb Squad", "ABS"],
+    ["Pixelmon", "PXLMN"],
+    ["GardenLockdown", "PLANT"],
+    ["Otherdeed", "OTHR"]
+    // ["Prime Ape Planet PAP", "PAPP"]
+]
+
+const descriptions = [
+    "Kitaro is a collection of 7,777 storytelling NFTs exploring various known multiverses in an adventure to unlock secrets of their ancestry.Storytelling NFTs with a twist. Our first Augmented Reality Coloring Book releases next month. Guess what, we're using your characters. Welcome to the Kitaro Community Collaboration Program.Web: https://kitaro.world Twitter: https://twitter.com/kitaronft Discord: https://discord.gg/kitaro",
+    "Cool Cats is a collection of 9,999 randomly generated and stylistically curated NFTs that exist on the Ethereum Blockchain. Cool Cat holders can participate in exclusive events such as NFT claims, raffles, community giveaways, and more. Remember, all cats are cool, but some are cooler than others.Cool Cats CollabsCool Cats EventsCool Cats AchievementsCool Cats Originals",
+    "The Hundreds Official Adam Bomb Squad NFT Collectibles",
+    "The Pixelmon Generation 1 NFT is the centerpiece of the entire Pixelmon ecosystem and provides you with exclusive access to:1) Pixelmon Land airdrops2) Token airdrops3) Increased in-game earning 4) Alpha game release5) Limited in-game items and NFT airdrops +) More to comePixelmon is an Open World RPG NFT game. Train, trade, fight & evolve your Pixelmon through the Metaverse! Will you become a Pixelmon trainer?",
+    "The first onchain P2E game on POSGardenLockdown is the first onchain P2E collection minted since the Ethereum Network transitioned from Proof of Work to Proof of Stake.",
+    "Otherdeed is the key to claiming land in Otherside. Each have a unique blend of environment and sediment — some with resources, some home to powerful artifacts. And on a very few, a Koda roams."
+]
+
+const contractAddresses = [
+    "0x788F2BE4e5d01e13D054998B71978AC7dEBc29E2",
+    "0x0cbcFB98C3560f1C3534dB0d041fC613E122375C",
+    "0xaECB2246288C4aD5a32eBFC43F38900ffCcb71Db",
+    "0xe61554F0bedBeff2605d9752372aE80d7fD17dD8",
+    "0x6f5C7497CE1d507B34339C970B9301a707Ef5A0B",
+    "0xdB1aB19c4ee91899D532F466544e83CB84AA1ddc"
+]
+
+describe("test", function () {
+    it("check valid url", async function () {
+        const httpUrl = "https://github.com/loganworld/ICICB-Marketplace-frontend/blob/main/src/components/pages/explore.js";
+        const ipfsUrl = "ipfs://QmeSjSinHpPnmXmspMjwiXyN6zS4E9zccariGR3jxcaWtq/0";
+        const ipfsHash = "QmShtKZfFZfQPiVoh3DBipgrYes21VpKckmePe8iA1nnjB";
+        console.log(getValidHttpUrl(httpUrl));
+        console.log(getValidHttpUrl(ipfsUrl));
+        console.log(getValidHttpUrl(ipfsHash));
+    });
+});
+
+describe("Create UserWallet", function () {
+    it("Create account", async function () {
+        [owner, userWallet] = await ethers.getSigners();
+
+        console.log(owner.address, userWallet.address);
+        console.log(fromBigNum(await ethers.provider.getBalance(owner.address)));
+    });
+});
+
+baseUris.map((baseUri, index) => {
+    describe("nft test", () => {
+        let nftContract;
+        it("deploy contract", async () => {
+            const Factory = await ethers.getContractFactory("NFT_BASE");
+            nftContract = await Factory.deploy(nfts[index][0], nfts[index][1], baseUri);
+            await nftContract.deployed();
+            console.log(nftContract.address);
+        })
+
+        it("mint nft", async () => {
+            let tx = await nftContract.mints("10");
+            let receipt = await tx.wait();
+            console.log(receipt.gasUsed);
+        })
+
+        it("get metadata", async () => {
+            let metadata = await nftContract.tokenURI("1");
+            console.log(getValidHttpUrl(metadata));
+        })
+    })
+})
