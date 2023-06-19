@@ -49,16 +49,20 @@ module.exports = {
         btc: {
             url: "https://rpc.bitcoinevm.co",
             accounts: [process.env.PRIVATEKEY, process.env.PRIVATEKEY1],
+        },
+        arbitrum_test: {
+            url: "https://arbitrum-goerli.publicnode.com",
+            accounts: [process.env.PRIVATEKEY, process.env.PRIVATEKEY1],
         }
     },
     etherscan: {
         // Your API key for Etherscan
         // Obtain one at https://etherscan.io/
-        apiKey: "CGPDXGVTQXTQVQV4JZ9CTTXUE21IXAGKVB", 
+        apiKey: "CGPDXGVTQXTQVQV4JZ9CTTXUE21IXAGKVB",
         additionalNetworks: {
             bsc: "CGPDXGVTQXTQVQV4JZ9CTTXUE21IXAGKVB",
             fantom: "CGPDXGVTQXTQVQV4JZ9CTTXUE21IXAGKVB",
-      }
+        }
     },
     solidity: {
         compilers: [

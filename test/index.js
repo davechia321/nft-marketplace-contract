@@ -6,7 +6,7 @@ var owner, userWallet;
 var NFTs = [];
 var marketplace;
 
-var isTest = true;
+var isTest = false;
 
 //mock
 var testToken;
@@ -15,7 +15,9 @@ var wETH = { address: "0x034d5cA840f510ae64c8f6eCcF2bb324d2DaA771" };
 describe("Create UserWallet", function () {
   it("Create account", async function () {
     [owner, userWallet] = await ethers.getSigners();
-    console.log(owner.address, userWallet.address);
+    const ownerBalance = await ethers.provider.getBalance(owner.address);
+    const userBalance = await ethers.provider.getBalance(userWallet.address);
+    console.log(owner.address, fromBigNum(ownerBalance), userWallet.address, fromBigNum(userBalance));
   });
 });
 
@@ -26,24 +28,27 @@ describe("contract deployment", function () {
     await marketplace.deployed();
     console.log("marketplace : ", marketplace.address)
   });
-});
 
-if (isTest) {
+  it("nft contracts deployment", async function () {
+    const Factory = await ethers.getContractFactory("NFT");
+    for (var i = 0; i < 3; i++) {
+      NFTs[i] = await Factory.deploy("NFT" + i, "NFT" + i);
+      await NFTs[i].deployed();
+      console.log("NFT", i, NFTs[i].address);
+    }
+  });
+
   describe('test contract deployment', function () {
-    it("nft contracts deployment", async function () {
-      const Factory = await ethers.getContractFactory("NFT");
-      for (var i = 0; i < 3; i++) {
-        NFTs[i] = await Factory.deploy("NFT" + i, "NFT" + i);
-        await NFTs[i].deployed();
-        console.log("NFT", i, NFTs[i].address);
-      }
-    });
     it("test token contract deployment", async function () {
       const Factory = await ethers.getContractFactory("Token");
       testToken = await Factory.connect(userWallet).deploy(toBigNum(1e10));
       await testToken.deployed();
+      console.log("testToken", testToken.address);
     });
   })
+});
+
+if (isTest) {
 
   describe('marketplace test', function () {
     const createOrder = async (nftContract, tokenId, price) => {
@@ -113,7 +118,7 @@ if (isTest) {
   })
 }
 
-if (isTest) {
+if (!isTest) {
   describe("Save contracts", function () {
     it("save bytecode", async function () {
       const bytecode = {
@@ -129,7 +134,7 @@ if (isTest) {
       const abis = {
         NFT: artifacts.readArtifactSync("NFT").abi,
         Marketplace: artifacts.readArtifactSync("Marketplace").abi,
-        TestToken: artifacts.readArtifactSync("ERC20").abi,
+        ERC20: artifacts.readArtifactSync("ERC20").abi,
       };
       await saveFiles("abis.json", JSON.stringify(abis, undefined, 4));
     });
