@@ -60,13 +60,21 @@ interface IMarketplace {
         uint256 expiresAt
     );
 
-    event BidAccepted(bytes32 id);
-    event BidCancelled(bytes32 id);
+    event BidAccepted(
+        bytes32 id,
+        address indexed nftAddress,
+        uint256 indexed assetId
+    );
+    event BidCancelled(
+        bytes32 id,
+        address indexed nftAddress,
+        uint256 indexed assetId
+    );
 
     event BuyCreated(
         address indexed nftAddress,
         uint256 indexed assetId,
-        address indexed bidder,
+        address indexed buyer,
         address seller,
         uint256 priceInWei
     );

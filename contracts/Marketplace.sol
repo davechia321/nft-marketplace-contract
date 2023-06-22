@@ -195,6 +195,14 @@ contract Marketplace is Pausable, FeeManager, IMarketplace {
             );
         }
 
+        emit BuyCreated(
+            _nftAddress,
+            _assetId,
+            msg.sender,
+            order.seller,
+            order.price
+        );
+
         // Remove pending bid if any
         Bid memory bid = bidByOrderId[_nftAddress][_assetId];
 
@@ -275,7 +283,7 @@ contract Marketplace is Pausable, FeeManager, IMarketplace {
         // remove bid
         delete bidByOrderId[_nftAddress][_assetId];
 
-        emit BidAccepted(bid.id);
+        emit BidAccepted(bid.id, _nftAddress, _assetId);
 
         // calc market fees
         uint256 saleShareAmount = bid.price.mul(FeeManager.cutPerMillion).div(
@@ -542,7 +550,7 @@ contract Marketplace is Pausable, FeeManager, IMarketplace {
             // return escrow to canceled bidder
             IERC20(order.acceptedToken).transfer(_bidder, _escrowAmount);
         }
-        emit BidCancelled(_bidId);
+        emit BidCancelled(_bidId, _nftAddress, _assetId);
     }
 
     function _requireERC721(

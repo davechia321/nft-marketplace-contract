@@ -22,7 +22,7 @@ contract NFT is ERC721Enumerable {
     }
 
     // public
-    function mint(string memory uri) public payable {
+    function mint(string memory uri) public {
         uint256 supply = totalSupply();
         _safeMint(msg.sender, supply);
         metadatas[supply] = uri;
