@@ -6,7 +6,7 @@ var owner, userWallet;
 var NFTs = [];
 var marketplace;
 
-var isTest = true;
+var isTest = false;
 
 //mock
 var testToken;
